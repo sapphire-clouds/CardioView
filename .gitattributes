@@ -1,0 +1,5 @@
+# Store text as LF in the repo; Windows checkouts get CRLF via core.autocrlf
+* text=auto
+*.png binary
+*.jpg binary
+*.dcm binary
