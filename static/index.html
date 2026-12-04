@@ -836,7 +836,6 @@ input[type=range]::-moz-range-thumb {
   border-radius: 99px;
   padding: 1px 8px;
 }
-/* Series add button with tooltip */
 .series-add-btn {
   position: relative;
   width: 24px; height: 24px;
@@ -1182,14 +1181,12 @@ input[type=range]::-moz-range-thumb {
   font-size: 11px;
   line-height: 1.5;
 }
-/* tag hex code — dim, fixed */
 .tc-tag  {
   color: var(--tx4);
   white-space: nowrap;
   font-size: 10.5px;
   padding-top: 7px;
 }
-/* keyword / name — bold, visible, WRAPS instead of truncating */
 .tc-name {
   color: var(--tx2);
   font-weight: 600;
@@ -1199,7 +1196,6 @@ input[type=range]::-moz-range-thumb {
   padding-right: 6px;
   min-width: 0;
 }
-/* VR badge */
 .tc-vr {
   color: #58ffe0;
   opacity: .65;
@@ -1207,7 +1203,6 @@ input[type=range]::-moz-range-thumb {
   padding-top: 9px;
   white-space: nowrap;
 }
-/* value — lighter, normal weight */
 .tc-val {
   color: var(--tx3);
   word-break: break-word;
@@ -1230,7 +1225,6 @@ input[type=range]::-moz-range-thumb {
   border-top: 1px solid var(--seq-border);
   background: var(--seq-bg);
 }
-/* deep-seq: indented child wrap inside an ntag-sq-body — no extra border here */
 .deep-seq {
   border-top: none;
 }
@@ -1270,7 +1264,6 @@ input[type=range]::-moz-range-thumb {
   letter-spacing: .2px;
   white-space: nowrap;
 }
-/* tag count badge — pushed to right */
 .seq-cnt {
   margin-left: auto;
   font-family: var(--font-mono);
@@ -1287,7 +1280,6 @@ input[type=range]::-moz-range-thumb {
 .seq-item-body { display: none; }
 .seq-item.open .seq-item-body { display: block; }
 
-/* nested tag rows — same grid as parent, slightly inset */
 .ntag-row {
   display: grid;
   grid-template-columns: 84px 200px 30px 1fr;
@@ -1309,7 +1301,7 @@ input[type=range]::-moz-range-thumb {
 .ntag-row .tc-vr   { color:#1eac92; opacity: .8; font-size: 10px; padding-top: 8px; }
 .ntag-row .tc-val  { color: var(--ntag-val); font-size: 10.5px; font-weight: 400; padding-left: 8px; min-width: 0; }
 
-/* collapsible inner SQ header — same style as seq-item-hdr, no extra borders */
+/* collapsible inner SQ header */
 .ntag-sq-item { border-bottom: 1px solid var(--seq-border); }
 .ntag-sq-item:last-child { border-bottom: none; }
 
@@ -1428,14 +1420,13 @@ input[type=range]::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* Unsorted view — wrapping card */
+/* Unsorted view */
 .unsorted-wrap {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   overflow: hidden;
-  flex-shrink: 0;  /* must not shrink inside flex scroll container */
+  flex-shrink: 0;  
 }
-/* Unsorted top-level tag row — same columns as sorted .tag-row */
 .utag-row {
   display: grid;
   grid-template-columns: 92px 200px 32px 1fr;
@@ -1580,7 +1571,7 @@ mark.hl { background: rgba(18,201,168,.22); color: inherit; border-radius: 2px; 
 
         <div class="no-img" id="noImg">
           <span class="no-img-icon"><i class="fa-regular fa-image"></i></span>
-          <span>No pixel data in this file</span>
+          <span id="noImgMsg">No pixel data in this file</span>
         </div>
         <canvas id="scanCanvas"></canvas>
         <!-- Pan minimap -->
@@ -1923,7 +1914,9 @@ window.render = function render(data) {
     rawImage = null;
     hideCanvasLoading();
     noImg.style.display = 'flex';
-    noImg.innerHTML = `<span class="no-img-icon"><i class="fa-regular fa-image"></i></span><span>${data.imageError ? '⚠ ' + data.imageError : 'No pixel data in this file'}</span>`;
+    document.getElementById('noImgMsg').textContent = data.imageError
+      ? '⚠ ' + data.imageError
+      : 'No pixel data in this file';
     badge.textContent = '';
     clearCanvas();
   }
@@ -2623,7 +2616,7 @@ document.addEventListener('keydown', e => {
         seriesProgress.style.color = 'var(--danger)';
         hideCanvasLoading();
         noImg.style.display = 'flex';
-        noImg.innerHTML = `<span class="no-img-icon"><i class="fa-regular fa-image"></i></span><span>⚠ ${data.error || 'Unknown error'}</span>`;
+        document.getElementById('noImgMsg').textContent = '⚠ ' + (data.error || 'Unknown error');
         setTimeout(() => { seriesProgress.classList.remove('show'); seriesProgress.style.color = '' }, 4000);
         return;
       }
@@ -2691,9 +2684,17 @@ document.addEventListener('keydown', e => {
       el.className = 'filmstrip-frame' + (i === currentFrame ? ' active' : '');
       el.dataset.idx = i;
       const shortName = f.filename ? f.filename.replace(/\.[^.]+$/, '').slice(-12) : '';
-      el.innerHTML = `<img src="${f.src}" loading="lazy" alt="Frame ${i+1}"/>
-        <span class="f-fname">${shortName}</span>
-        <span class="f-num">${i+1}</span>`;
+      const thumb = document.createElement('img');
+      thumb.src = f.src;
+      thumb.loading = 'lazy';
+      thumb.alt = 'Frame ' + (i + 1);
+      const fnameEl = document.createElement('span');
+      fnameEl.className = 'f-fname';
+      fnameEl.textContent = shortName;
+      const numEl = document.createElement('span');
+      numEl.className = 'f-num';
+      numEl.textContent = String(i + 1);
+      el.append(thumb, fnameEl, numEl);
       el.addEventListener('click', () => { stopPlayback(); showFrame(i) });
       filmstrip.appendChild(el);
     });
